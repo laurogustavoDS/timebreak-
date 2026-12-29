@@ -47,6 +47,7 @@ function processar_(usuario, acao, agora, cfg, dados) {
     salvarEstado_(reg.linha, r.estado, usuario);
   }
   var status = Regras.resumo(r.estado, agora, cfg);
+  status.email = usuario.email;
   status.nome = usuario.nome;
   status.funcao = usuario.funcao;
   status.papel = usuario.papel;

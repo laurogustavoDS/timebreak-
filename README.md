@@ -2,12 +2,17 @@
 
 Registro interno de **login/logout, NAC e Break** dos agentes, com extensão para Chrome, Google Sheets e avisos no Telegram.
 
-> Status: **fase 1** — planilha + Apps Script (backend). A extensão vem na fase 2.
+> Status: **fase 2**: backend (planilha + Apps Script) e extensão do Chrome.
 > Arquitetura completa em [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ## Estrutura
 
 ```
+extension/     extensão do Chrome (Manifest V3)
+  popup.*        tela do agente: login, NAC, break, voltar, cronômetros
+  options.*      URL da API, modo de login, dados para o Google Cloud
+  background.js  chamadas à API, alarmes, avisos e selo do ícone
+  lib/           api, login Google, estado (funções puras testadas)
 apps-script/   backend (Google Apps Script)
   regras.gs      regras de negócio puras (testáveis com Node)
   planilha.gs    leitura/escrita nas abas
@@ -99,3 +104,34 @@ Lembre que NAC e break só funcionam **dentro da janela** (09:00–18:30 dia / 2
 | `voltar` | Encerra o break e calcula atraso/adiantamento |
 
 Resposta: `{ ok, erro?, status: { estado, breaksUsados, inicioNac, nacFimPrevisto, inicioBreak, breakFimPrevisto, podeNac, podeBreak, motivoBloqueio, ... } }`
+
+## Extensão do Chrome
+
+### Instalar (desenvolvimento)
+1. Baixe o repositório e abra `chrome://extensions`.
+2. Ative o **Modo do desenvolvedor** (canto superior direito).
+3. Clique em **Carregar sem compactação** e escolha a pasta `extension/`.
+4. A página de **Opções** abre sozinha. Preencha a **URL da API** (a do App da Web, termina em `/exec`).
+5. Fixe o ícone do TimeBreak na barra (ícone de quebra-cabeça → alfinete).
+
+O ID da extensão é sempre `fchkcoomaondaenomhlgkohifceboacn` (fixado pela chave pública no `manifest.json`).
+
+### Modos de login
+- **Modo teste:** e-mail cadastrado na aba Usuarios + `TEST_SECRET`. Serve para testar antes do login Google.
+- **Conta Google:** precisa de um cliente OAuth no Google Cloud (abaixo) e do `CLIENT_ID` em `extension/lib/config.js`.
+
+### Login Google: configurar o cliente OAuth
+1. No [Google Cloud Console](https://console.cloud.google.com/), crie um projeto (ex.: `TimeBreak`).
+2. **Google Auth Platform → Primeiros passos:** nome do app `TimeBreak`, e-mail de suporte, público **Interno** (Workspace) ou **Externo** (conta pessoal, para teste).
+3. Se for Externo em modo de teste: **Público → Usuários de teste** → adicione os e-mails que vão testar.
+4. **Clientes → Criar cliente → Aplicativo da Web**, com o URI de redirecionamento autorizado:
+   `https://fchkcoomaondaenomhlgkohifceboacn.chromiumapp.org/`
+5. Copie o **ID do cliente** para `CLIENT_ID` em `extension/lib/config.js` e para a propriedade `OAUTH_CLIENT_ID` do Apps Script.
+6. Na aba **Config** da planilha, `dominio` aceita mais de um domínio separado por vírgula (ex.: `20bet.com, gmail.com` durante os testes).
+
+### O que a extensão faz
+- Botão único de login/logout e cronômetro do tempo logado.
+- **NAC** (até 15 min, com contagem regressiva) e **Cancelar NAC**; o link da aba do LiveChat é preenchido sozinho.
+- **Break** (30 min); **Voltar** antes do tempo pede confirmação (adiantamento); depois do tempo o relógio fica vermelho (atraso).
+- Avisos: faltam 3 min de NAC, NAC esgotado (break começou), faltam 5 min de break, hora de voltar.
+- Selo no ícone: `ON` logado, minutos restantes no NAC (laranja) e no break (azul), `+N` em atraso (vermelho).

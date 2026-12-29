@@ -167,3 +167,12 @@ test('autenticação: domínio errado e usuário não cadastrado são recusados'
   assert.throws(() => ctx.buscarUsuario_('fulano@20bet.com'), /não está cadastrado/);
   assert.throws(() => ctx.autenticar_({}, cfg), /Faça login/);
 });
+
+test('aceita mais de um domínio na Config', () => {
+  const { ctx } = criarGoogleFalso();
+  const cfg = { ...ctx.lerConfig_(), dominio: '20bet.com, gmail.com' };
+  assert.equal(ctx.validarDominio_('Lauro@Gmail.com', cfg), 'lauro@gmail.com');
+  assert.equal(ctx.validarDominio_('a@20bet.com', cfg), 'a@20bet.com');
+  assert.throws(() => ctx.validarDominio_('a@hotmail.com', cfg), /@20bet\.com/);
+  assert.throws(() => ctx.validarDominio_('a@fake20bet.com', cfg), /@20bet\.com/);
+});

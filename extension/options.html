@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>TimeBreak: opções</title>
+  <link rel="stylesheet" href="popup.css">
+  <style>
+    body { width: auto; max-width: 620px; margin: 32px auto; padding: 0 20px; }
+    h1 { font-size: 20px; display: flex; align-items: center; gap: 10px; }
+    h1 img { width: 28px; height: 28px; }
+    h2 { font-size: 15px; margin: 24px 0 8px; }
+    .grupo { display: grid; gap: 12px; border: 1px solid var(--borda); border-radius: 10px; padding: 16px; }
+    .campo span { color: var(--texto); font-weight: 600; font-size: 13px; }
+    .campo input { font-size: 13px; padding: 9px 10px; }
+    .modos { display: flex; gap: 16px; font-size: 13px; }
+    .modos label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+    .acoes { display: flex; gap: 8px; align-items: center; }
+    .acoes .btn { flex: 0 0 auto; }
+    #resultado { font-size: 13px; }
+    .ok { color: var(--verde); } .falha { color: var(--vermelho); }
+    code { background: #f3f4f6; padding: 2px 6px; border-radius: 4px; font-size: 12px; word-break: break-all; }
+    .tecnico { font-size: 13px; color: var(--suave); display: grid; gap: 6px; }
+  </style>
+</head>
+<body>
+  <h1><img src="icons/icon48.png" alt=""> TimeBreak: opções</h1>
+
+  <h2>Servidor</h2>
+  <div class="grupo">
+    <label class="campo">
+      <span>URL da API (App da Web do Apps Script)</span>
+      <input id="apiUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec" spellcheck="false">
+    </label>
+  </div>
+
+  <h2>Login</h2>
+  <div class="grupo">
+    <div class="modos">
+      <label><input type="radio" name="modo" value="google"> Conta Google da empresa</label>
+      <label><input type="radio" name="modo" value="teste"> Modo teste</label>
+    </div>
+    <div id="campos-teste" class="grupo" hidden>
+      <label class="campo">
+        <span>E-mail do usuário de teste</span>
+        <input id="testeEmail" type="email" placeholder="teste@20bet.com">
+      </label>
+      <label class="campo">
+        <span>Senha de teste (TEST_SECRET do Apps Script)</span>
+        <input id="testeSecret" type="password" autocomplete="off">
+      </label>
+    </div>
+    <p class="tecnico" id="aviso-google" hidden></p>
+  </div>
+
+  <div class="acoes" style="margin-top:16px">
+    <button class="btn primario" id="salvar">Salvar</button>
+    <button class="btn" id="testar">Testar conexão</button>
+    <button class="btn" id="trocar">Trocar de conta Google</button>
+    <span id="resultado"></span>
+  </div>
+
+  <h2>Dados técnicos</h2>
+  <div class="tecnico">
+    <div>ID da extensão: <code id="extId"></code></div>
+    <div>URI de redirecionamento (Google Cloud → Cliente OAuth): <code id="redirect"></code></div>
+  </div>
+
+  <script type="module" src="options.js"></script>
+</body>
+</html>

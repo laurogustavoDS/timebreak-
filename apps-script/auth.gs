@@ -39,10 +39,12 @@ function autenticar_(body, cfg) {
   return email;
 }
 
+/** Config "dominio" aceita um ou mais domínios separados por vírgula: "20bet.com, gmail.com". */
 function validarDominio_(email, cfg) {
   email = email.trim().toLowerCase();
-  if (!email || email.slice(-(cfg.dominio.length + 1)) !== '@' + cfg.dominio) {
-    falha_('Use sua conta @' + cfg.dominio + '.');
-  }
+  var dominios = String(cfg.dominio).split(',').map(function (d) { return d.trim().toLowerCase(); })
+    .filter(function (d) { return d; });
+  var ok = dominios.some(function (d) { return email.slice(-(d.length + 1)) === '@' + d; });
+  if (!email || !ok) falha_('Use sua conta @' + dominios[0] + '.');
   return email;
 }

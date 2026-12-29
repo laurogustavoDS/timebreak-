@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>TimeBreak</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="topo">
+    <div class="marca"><img src="icons/icon32.png" alt=""> TimeBreak</div>
+    <div class="quem" id="quem"></div>
+  </header>
+
+  <main>
+    <section id="v-carregando" class="vista">
+      <p class="centro suave">Carregando…</p>
+    </section>
+
+    <section id="v-sem-config" class="vista" hidden>
+      <p class="centro">Configure a URL da API para começar.</p>
+      <button class="btn primario" data-abrir-opcoes>Abrir opções</button>
+    </section>
+
+    <section id="v-deslogado" class="vista" hidden>
+      <div class="cartao neutro">
+        <div class="rotulo">Você está</div>
+        <div class="grande">Deslogado</div>
+      </div>
+      <button class="btn primario largo" id="b-login">Entrar</button>
+      <p class="dica" id="dica-login"></p>
+    </section>
+
+    <section id="v-ativo" class="vista" hidden>
+      <div class="cartao" id="cartao">
+        <div class="rotulo" id="rotulo"></div>
+        <div class="relogio" id="relogio">00:00</div>
+        <div class="sub" id="sub"></div>
+      </div>
+
+      <div class="linha-breaks">
+        <span>Breaks no turno</span>
+        <span class="pontos" id="pontos"></span>
+      </div>
+
+      <div class="aviso" id="bloqueio" hidden></div>
+
+      <label class="campo" id="campo-link" hidden>
+        <span>Link do chat (LiveChat)</span>
+        <input id="link" type="url" placeholder="https://my.livechatinc.com/chats/…" spellcheck="false">
+        <small id="link-dica"></small>
+      </label>
+
+      <div class="botoes" id="botoes"></div>
+
+      <div class="confirmar" id="confirmar" hidden>
+        <p id="confirmar-texto"></p>
+        <div class="botoes">
+          <button class="btn" id="b-ficar">Continuar no break</button>
+          <button class="btn perigo" id="b-voltar-mesmo">Voltar agora</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="erro" id="erro" hidden></div>
+  </main>
+
+  <footer class="rodape">
+    <button class="link" id="b-logout" hidden>Sair (logout)</button>
+    <span class="selo-teste" id="selo-teste" hidden>modo teste</span>
+    <button class="link" data-abrir-opcoes>Opções</button>
+  </footer>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
