@@ -92,18 +92,29 @@ function aplicarFormatos_(ss) {
   });
 }
 
+/**
+ * Separador de argumentos das fórmulas. Em planilhas com vírgula decimal
+ * (pt_BR, es, fr, de...) o Sheets usa ";" no lugar de ",".
+ */
+function separadorFormula_(ss) {
+  var locale = String(ss.getSpreadsheetLocale() || 'en_US');
+  return /^(en|ja|zh|ko|th|he|iw|hi)/.test(locale) ? ',' : ';';
+}
+
 function montarPainel_(sh) {
+  if (sh.getRange('B1').getFormula()) return; // já montado: não mexe
+  var s = separadorFormula_(sh.getParent());
   sh.clear();
   sh.getRange('A1:B3').setValues([['Logados agora', ''], ['Em NAC', ''], ['Em break', '']]);
-  sh.getRange('B1').setFormula('=COUNTIFS(Estado!C2:C,"<>DESLOGADO",Estado!C2:C,"<>")');
-  sh.getRange('B2').setFormula('=COUNTIF(Estado!C2:C,"NAC")');
-  sh.getRange('B3').setFormula('=COUNTIF(Estado!C2:C,"BREAK")');
+  sh.getRange('B1').setFormula('=COUNTIFS(Estado!C2:C' + s + '"<>DESLOGADO"' + s + 'Estado!C2:C' + s + '"<>")');
+  sh.getRange('B2').setFormula('=COUNTIF(Estado!C2:C' + s + '"NAC")');
+  sh.getRange('B3').setFormula('=COUNTIF(Estado!C2:C' + s + '"BREAK")');
   sh.getRange('A1:A3').setFontWeight('bold');
   sh.getRange('A5').setValue('Em pausa agora').setFontWeight('bold');
   sh.getRange('A6').setFormula(
-    '=IFERROR(QUERY(Estado!A2:R,"select B, C, E, F, H, J where C = \'NAC\' or C = \'BREAK\' order by C ' +
+    '=IFERROR(QUERY(Estado!A2:R' + s + '"select B, C, E, F, H, J where C = \'NAC\' or C = \'BREAK\' order by C ' +
     'label B \'Nome\', C \'Estado\', E \'Turno\', F \'Breaks usados\', H \'Início NAC\', J \'Início break\' ' +
-    'format H \'HH:mm\', J \'HH:mm\'",0),"Ninguém em pausa")');
+    'format H \'HH:mm\', J \'HH:mm\'"' + s + '0)' + s + '"Ninguém em pausa")');
 }
 
 function proteger_(ss) {
