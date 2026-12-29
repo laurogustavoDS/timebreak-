@@ -130,7 +130,7 @@ function salvarEstado_(linha, est, usuario) {
   ]];
   if (!linha) linha = sh.getLastRow() + 1;
   sh.getRange(linha, 4).setNumberFormat('@'); // data do turno como texto
-  sh.getRange(linha, 1, 1, valores[0].length).setValues(valores);
+  sh.getRange(linha, 1, 1, valores[0].length).setValues([valores[0].map(valorSeguro_)]);
   return linha;
 }
 
@@ -142,10 +142,24 @@ function dataTurnoComoData_(txt, cfg) {
   return Regras.dataLocal(x[0], x[1], x[2], 12, 0, cfg.fuso); // meio-dia evita virar o dia por fuso
 }
 
+/**
+ * Texto que o Sheets interpretaria como fórmula, número ou data ("+6 min",
+ * "=...", "1/4", "10:35") ganha um apóstrofo e fica gravado como texto.
+ */
+function valorSeguro_(v) {
+  if (typeof v !== 'string') return v;
+  return /^[=+\-@]/.test(v) || /^[\d\s\/:.,]+$/.test(v) ? "'" + v : v;
+}
+
+/**
+ * Acrescenta uma linha no fim da aba. Usa setValues (e não appendRow) para
+ * respeitar o formato de cada coluna (data, hora) definido no setup.
+ */
 function anexar_(nomeAba, linha) {
   var sh = aba_(nomeAba);
-  sh.appendRow(linha);
-  return sh.getLastRow();
+  var n = sh.getLastRow() + 1;
+  sh.getRange(n, 1, 1, linha.length).setValues([linha.map(valorSeguro_)]);
+  return n;
 }
 
 function somarNaSessao_(linha, valores) {

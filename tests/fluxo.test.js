@@ -26,7 +26,8 @@ function criarGoogleFalso() {
         return {
           setNumberFormat() { return this; },
           setValue(v) { (linhas[r - 1] ||= [])[c - 1] = v; return this; },
-          setValues(m) { m.forEach((l, i) => l.forEach((v, j) => { (linhas[r - 1 + i] ||= [])[c - 1 + j] = v; })); return this; },
+          // Como o Sheets: um apóstrofo no início marca texto e não fica no valor.
+          setValues(m) { m.forEach((l, i) => l.forEach((v, j) => { (linhas[r - 1 + i] ||= [])[c - 1 + j] = typeof v === 'string' && v[0] === "'" ? v.slice(1) : v; })); return this; },
           getValues() { return Array.from({ length: nr }, (_, i) => Array.from({ length: nc }, (_, j) => celula(r + i, c + j))); },
         };
       },
@@ -146,6 +147,17 @@ test('rotina automática transforma NAC esgotado em break', () => {
   assert.equal(abas.NACs.linhas[1][8], 'BREAK_AUTO');
   assert.equal(abas.Pausas.linhas[1][13], 'SIM');
   assert.equal(telegram.at(-1).text, '03:00 nac\n03:15 break 1 (NAC de 15 min esgotado)');
+});
+
+test('texto que parece fórmula, data ou número é gravado como texto', () => {
+  const { ctx } = criarGoogleFalso();
+  assert.equal(ctx.valorSeguro_('+6 min atraso'), "'+6 min atraso");
+  assert.equal(ctx.valorSeguro_('=HACK()'), "'=HACK()");
+  assert.equal(ctx.valorSeguro_('1/4'), "'1/4");
+  assert.equal(ctx.valorSeguro_('10:35'), "'10:35");
+  assert.equal(ctx.valorSeguro_('NAC de 4 min'), 'NAC de 4 min');
+  assert.equal(ctx.valorSeguro_('https://my.livechatinc.com/chats/A/B'), 'https://my.livechatinc.com/chats/A/B');
+  assert.equal(ctx.valorSeguro_(12), 12);
 });
 
 test('autenticação: domínio errado e usuário não cadastrado são recusados', () => {
